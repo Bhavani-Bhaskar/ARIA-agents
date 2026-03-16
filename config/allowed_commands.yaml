@@ -1,0 +1,333 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ARIA Command Whitelist
+# Only commands listed here can be executed by run_shell() tool.
+# The BASE command (first token) is checked — arguments are not checked here.
+# To add a new command: append it to the relevant section and restart ARIA.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Format:
+#   command: "base_command_name"
+#   desc:    "human-readable explanation"
+#   risk:    low | medium | high
+#   sudo_allowed: true | false    (default false)
+
+allowed_commands:
+
+  # ── File System (read-only) ───────────────────────────────────────────────
+  - command: "ls"
+    desc: "List directory contents"
+    risk: low
+
+  - command: "cat"
+    desc: "Print file contents"
+    risk: low
+
+  - command: "head"
+    desc: "Print first N lines of file"
+    risk: low
+
+  - command: "tail"
+    desc: "Print last N lines of file"
+    risk: low
+
+  - command: "wc"
+    desc: "Word/line/byte count"
+    risk: low
+
+  - command: "find"
+    desc: "Find files by criteria"
+    risk: low
+
+  - command: "grep"
+    desc: "Search text in files"
+    risk: low
+
+  - command: "tree"
+    desc: "Display folder tree"
+    risk: low
+
+  - command: "stat"
+    desc: "File metadata (size, dates, permissions)"
+    risk: low
+
+  - command: "file"
+    desc: "Detect file type"
+    risk: low
+
+  - command: "du"
+    desc: "Disk usage by folder"
+    risk: low
+
+  - command: "df"
+    desc: "Disk space on mounted filesystems"
+    risk: low
+
+  - command: "md5sum"
+    desc: "Compute MD5 hash of file"
+    risk: low
+
+  - command: "sha256sum"
+    desc: "Compute SHA256 hash of file"
+    risk: low
+
+  # ── File System (write — safe) ────────────────────────────────────────────
+  - command: "cp"
+    desc: "Copy file or directory"
+    risk: medium
+
+  - command: "mv"
+    desc: "Move or rename file"
+    risk: medium
+
+  - command: "mkdir"
+    desc: "Create directory"
+    risk: low
+
+  - command: "touch"
+    desc: "Create empty file or update timestamp"
+    risk: low
+
+  - command: "chmod"
+    desc: "Change file permissions (user files only)"
+    risk: medium
+
+  - command: "ln"
+    desc: "Create symbolic links"
+    risk: low
+
+  # ── Archives ──────────────────────────────────────────────────────────────
+  - command: "zip"
+    desc: "Create zip archive"
+    risk: low
+
+  - command: "unzip"
+    desc: "Extract zip archive"
+    risk: low
+
+  - command: "tar"
+    desc: "Create or extract tar archive"
+    risk: low
+
+  # ── Python / Development ─────────────────────────────────────────────────
+  - command: "python3"
+    desc: "Run Python 3 script"
+    risk: medium
+
+  - command: "python"
+    desc: "Run Python script"
+    risk: medium
+
+  - command: "pip"
+    desc: "Install Python packages"
+    risk: medium
+
+  - command: "pip3"
+    desc: "Install Python packages (pip3)"
+    risk: medium
+
+  - command: "pytest"
+    desc: "Run Python test suite"
+    risk: low
+
+  - command: "black"
+    desc: "Format Python code"
+    risk: low
+
+  - command: "pylint"
+    desc: "Lint Python code"
+    risk: low
+
+  - command: "flake8"
+    desc: "Lint Python code"
+    risk: low
+
+  # ── Git ───────────────────────────────────────────────────────────────────
+  - command: "git"
+    desc: "Git version control"
+    risk: medium
+
+  # ── Ollama ────────────────────────────────────────────────────────────────
+  - command: "ollama"
+    desc: "Run or manage Ollama models"
+    risk: low
+
+  # ── Screen / Display ──────────────────────────────────────────────────────
+  - command: "scrot"
+    desc: "Take screenshot"
+    risk: low
+
+  - command: "xdotool"
+    desc: "X11 window and keyboard automation"
+    risk: medium
+
+  - command: "wmctrl"
+    desc: "Window manager control (list/close/focus windows)"
+    risk: low
+
+  - command: "xclip"
+    desc: "Clipboard read/write"
+    risk: low
+
+  - command: "xdpyinfo"
+    desc: "Display info (resolution, depth)"
+    risk: low
+
+  - command: "brightnessctl"
+    desc: "Control screen brightness"
+    risk: low
+
+  # ── Audio ────────────────────────────────────────────────────────────────
+  - command: "pactl"
+    desc: "PulseAudio control (volume, mute, devices)"
+    risk: low
+
+  - command: "wpctl"
+    desc: "WirePlumber control (PipeWire audio)"
+    risk: low
+
+  - command: "aplay"
+    desc: "Play audio file"
+    risk: low
+
+  - command: "arecord"
+    desc: "Record audio (short clips only)"
+    risk: low
+
+  # ── Network (read-only / safe) ────────────────────────────────────────────
+  - command: "nmcli"
+    desc: "NetworkManager: list/connect WiFi networks"
+    risk: medium
+
+  - command: "curl"
+    desc: "HTTP requests (download/API calls)"
+    risk: medium
+
+  - command: "wget"
+    desc: "Download files from URL"
+    risk: medium
+
+  - command: "ping"
+    desc: "Check network connectivity"
+    risk: low
+
+  - command: "nslookup"
+    desc: "DNS lookup"
+    risk: low
+
+  - command: "ip"
+    desc: "Show network interfaces and routes"
+    risk: low
+
+  # ── System Info (read-only) ───────────────────────────────────────────────
+  - command: "htop"
+    desc: "Interactive process viewer"
+    risk: low
+
+  - command: "top"
+    desc: "Process list"
+    risk: low
+
+  - command: "ps"
+    desc: "Show running processes"
+    risk: low
+
+  - command: "uname"
+    desc: "System information"
+    risk: low
+
+  - command: "lsb_release"
+    desc: "Ubuntu version info"
+    risk: low
+
+  - command: "sensors"
+    desc: "CPU and hardware temperature"
+    risk: low
+
+  - command: "free"
+    desc: "Memory usage"
+    risk: low
+
+  - command: "lscpu"
+    desc: "CPU information"
+    risk: low
+
+  - command: "lsblk"
+    desc: "Block device list"
+    risk: low
+
+  - command: "lsusb"
+    desc: "USB device list"
+    risk: low
+
+  - command: "lspci"
+    desc: "PCI device list"
+    risk: low
+
+  - command: "systemctl"
+    desc: "Systemd service status (status/is-active only)"
+    risk: medium
+
+  - command: "journalctl"
+    desc: "View system logs"
+    risk: low
+
+  # ── Notification ─────────────────────────────────────────────────────────
+  - command: "notify-send"
+    desc: "Send desktop notification"
+    risk: low
+
+  # ── Screen Lock ───────────────────────────────────────────────────────────
+  - command: "gnome-screensaver-command"
+    desc: "Lock GNOME screen session"
+    risk: low
+
+  - command: "xdg-screensaver"
+    desc: "Lock screen (XDG standard)"
+    risk: low
+
+  # ── Misc ──────────────────────────────────────────────────────────────────
+  - command: "echo"
+    desc: "Print text to stdout"
+    risk: low
+
+  - command: "date"
+    desc: "Current date and time"
+    risk: low
+
+  - command: "cal"
+    desc: "Calendar display"
+    risk: low
+
+  - command: "env"
+    desc: "Show environment variables (ARIA will strip secrets before logging)"
+    risk: medium
+
+  - command: "which"
+    desc: "Find command location"
+    risk: low
+
+  - command: "xprintidle"
+    desc: "Milliseconds since last user input"
+    risk: low
+
+  - command: "redshift"
+    desc: "Night light / colour temperature"
+    risk: low
+
+  - command: "bluetoothctl"
+    desc: "Bluetooth device management"
+    risk: medium
+
+# ─────────────────────────────────────────────────────────────────────────────
+# COMMANDS INTENTIONALLY NOT ON THIS LIST (never add these):
+#   rm, rmdir, shred, dd, mkfs, fdisk, parted  — destructive disk ops
+#   sudo, su, doas                              — privilege escalation
+#   nc, ncat, netcat, socat                    — raw network sockets
+#   iptables, ufw, firewall-cmd                — firewall changes
+#   crontab (write)                            — persistent scheduled tasks
+#   at, batch                                  — one-time scheduled tasks
+#   ssh, scp, rsync (to remote)               — exfiltration risk
+#   passwd, chpasswd                           — credential changes
+#   useradd, userdel, usermod                  — user management
+#   mount, umount                              — filesystem mounting
+# ─────────────────────────────────────────────────────────────────────────────

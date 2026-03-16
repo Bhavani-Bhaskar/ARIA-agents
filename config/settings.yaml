@@ -1,0 +1,100 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ARIA Settings
+# Edit this file to configure models, paths, and integrations.
+# Never put API keys here — those go in .env only.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Models ────────────────────────────────────────────────────────────────────
+models:
+  # Local Ollama model — free, no internet, used for routing + simple tasks
+  local_fast: "qwen2.5:7b-instruct-q4_K_M"
+
+  # Vision model — only loaded on demand (heavy RAM usage)
+  local_vision: "llava:7b"
+
+  # Claude Haiku — cheap API, used for research synthesis + formal writing
+  api_medium: "claude-haiku-4-5"
+
+  # Claude Sonnet — best quality, used for code + complex reasoning only
+  api_best: "claude-sonnet-4-5"
+
+  # Ollama server URL (default — don't change unless you run Ollama elsewhere)
+  ollama_base_url: "http://localhost:11434"
+
+# ── Task complexity routing thresholds ────────────────────────────────────────
+routing:
+  # complexity 1–2  → local_fast (Ollama)
+  # complexity 3    → api_medium (Haiku)
+  # complexity 4–5  → api_best   (Sonnet)
+  local_max_complexity: 2
+  medium_max_complexity: 3
+
+# ── Telegram ──────────────────────────────────────────────────────────────────
+telegram:
+  # HOW TO GET YOUR USER ID:
+  #   1. Open Telegram on your phone
+  #   2. Search for @userinfobot
+  #   3. Send it any message
+  #   4. It replies with your numeric user ID (e.g. 987654321)
+  #   5. Replace 0 below with your actual ID
+  #
+  # You can add multiple IDs if you use Telegram on multiple accounts.
+  # A user NOT in this list will be silently rejected — no error shown to them.
+  allowed_user_ids:
+    - 7778326919    # ← Replace with your real Telegram user ID
+
+  # Your Telegram bot's username (without @) — used in log messages
+  bot_username: "aria_mybot"
+
+  # Maximum message length ARIA will send in one Telegram message
+  max_message_length: 4000
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+paths:
+  # Root of the ARIA project
+  project_root: "~/aria-agents"
+
+  # Where ChromaDB stores its vector database
+  chroma_db: "~/aria-agents/memory/long_term"
+
+  # Where SQLite short-term memory is stored
+  short_term_db: "~/aria-agents/memory/short_term.db"
+
+  # Where the local calendar file is stored
+  calendar_file: "~/aria-agents/data/aria.ics"
+
+  # Where all task logs are written
+  task_log: "~/aria-agents/logs/tasks.jsonl"
+
+  # Your Obsidian vault (optional — leave blank if not using Obsidian)
+  obsidian_vault: ""
+
+  # Downloads folder to watch for new files
+  watch_folder: "~/Downloads"
+
+# ── Dashboard ─────────────────────────────────────────────────────────────────
+dashboard:
+  host: "127.0.0.1"    # NEVER change to 0.0.0.0 — that exposes it to network
+  port: 5000
+  session_hours: 8     # Dashboard login session duration
+
+# ── Learning ──────────────────────────────────────────────────────────────────
+learning:
+  # Minimum rating (1–5) before a task is stored as a positive example
+  min_good_rating: 4
+
+  # Keep memories this many days before they are eligible for cleanup
+  memory_retention_days: 90
+
+  # How many recent memories to inject into each prompt
+  context_memories: 3
+
+# ── System monitor thresholds ─────────────────────────────────────────────────
+monitor:
+  cpu_alert_pct: 90          # alert if CPU > 90% for 60 seconds
+  ram_alert_pct: 85          # alert if RAM usage > 85%
+  disk_alert_pct: 80         # alert if disk > 80% full
+  cpu_temp_alert_c: 85       # alert if CPU temperature > 85°C
+  battery_warn_pct: 20       # desktop warning at 20%
+  battery_critical_pct: 10   # urgent alert at 10%
+  idle_lock_minutes: 30      # lock screen after this many idle minutes
