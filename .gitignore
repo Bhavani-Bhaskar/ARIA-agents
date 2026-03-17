@@ -2,7 +2,6 @@
 venv/
 logs/
 __pycache__/
-data/ 
 *.db 
 memory/long_term/
 *.pyc

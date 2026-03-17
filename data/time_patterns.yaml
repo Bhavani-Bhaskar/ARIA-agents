@@ -1,0 +1,260 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ARIA Time Patterns
+# Maps natural language patterns → time tool functions + param extraction
+#
+# Pattern syntax
+# ──────────────
+#   {N}    → any number (int or float), captured as 'amount'
+#   {UNIT} → time unit word (hours, days, weeks, months, years, minutes, seconds)
+#   {HOUR} → hour number 1-23, captured as 'target_hour'
+#   {MIN}  → minute number 0-59, captured as 'target_minute'
+#   {MON}  → month name or number, captured as 'month'
+#   {DAY}  → day number, captured as 'day'
+#
+# Each pattern entry:
+#   id        : unique identifier
+#   patterns  : list of regex strings (tried in order, first match wins)
+#   function  : name from TIME_TOOL_REGISTRY in time_tools.py
+#   params    : static params merged with extracted named groups
+#   direction : optional — 'ahead' or 'behind' (overrides extracted direction)
+#
+# To add a new pattern: append an entry and restart ARIA.
+# No code changes needed.
+# ─────────────────────────────────────────────────────────────────────────────
+
+patterns:
+
+  # ─── Current time ───────────────────────────────────────────────────────────
+  - id: current_time
+    patterns:
+      - "what(?:'s| is) the time(?:\\s+now|\\s+right now|\\s+currently)?"
+      - "what(?:'s| is) (?:the )?current time"
+      - "(?:tell me |give me )?the time(?:\\s+now)?"
+      - "current time"
+      - "time(?:\\s+now|\\s+right now)?"
+      - "(?:what |the )?time please"
+      - "time\\?"
+      - "clock"
+      - "whats the time"
+    function: get_current_time
+    params: {}
+
+  # ─── Current date ────────────────────────────────────────────────────────────
+  - id: current_date
+    patterns:
+      - "what(?:'s| is) (?:the |today'?s? )?date(?:\\s+today)?"
+      - "today'?s? date"
+      - "what(?:'s| is) today'?s? date"
+      - "current date"
+      - "date today"
+      - "what date is it"
+      - "date\\?"
+    function: get_current_date
+    params: {}
+
+  # ─── Day of week ─────────────────────────────────────────────────────────────
+  - id: day_of_week
+    patterns:
+      - "what day (?:is it|is today)"
+      - "what(?:'s| is) (?:the )?day(?:\\s+today)?"
+      - "which day is (?:it |today)"
+      - "day of the week"
+      - "what day"
+    function: get_day_of_week
+    params: {}
+
+  # ─── Date + time together ────────────────────────────────────────────────────
+  - id: datetime_combined
+    patterns:
+      - "what(?:'s| is) (?:the )?date and time"
+      - "date and time"
+      - "time and date"
+      - "current date and time"
+    function: get_datetime
+    params: {}
+
+  # ─── Time offset: ahead ──────────────────────────────────────────────────────
+  - id: time_ahead
+    patterns:
+      - "what(?:'s| is| will be) the time (?:in|after|following) (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+      - "time (?:in|after) (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+      - "(?:in|after) (?P<amount>[\\d.]+) (?P<unit>\\w+) what(?:'s| is| will be) the time"
+      - "(?:in|after) (?P<amount>[\\d.]+) (?P<unit>\\w+) time"
+      - "time (?P<amount>[\\d.]+) (?P<unit>\\w+) from now"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) from now.*time"
+      - "what time.*(?:add|adding|plus) (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+      - "time if (?:i |we )?add (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+    function: get_time_offset
+    params:
+      direction: ahead
+
+  # ─── Time offset: behind ─────────────────────────────────────────────────────
+  - id: time_behind
+    patterns:
+      - "what(?:'s| is| was) the time (?P<amount>[\\d.]+) (?P<unit>\\w+) ago"
+      - "what(?:'s| is| was) the time (?P<amount>[\\d.]+) (?P<unit>\\w+) before"
+      - "time (?P<amount>[\\d.]+) (?P<unit>\\w+) ago"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) ago.*(?:time|clock)"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) back.*time"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) (?:before|earlier).*time"
+      - "what(?:'s| is) the time (?P<amount>[\\d.]+) (?P<unit>\\w+) (?:before|prior)"
+    function: get_time_offset
+    params:
+      direction: behind
+
+  # ─── Date offset: ahead ──────────────────────────────────────────────────────
+  - id: date_ahead
+    patterns:
+      - "what(?:'s| is| will be) the date (?:in|after) (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+      - "date (?:in|after) (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+      - "date (?P<amount>[\\d.]+) (?P<unit>\\w+) from (?:now|today)"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) from (?:today|now)"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) later.*date"
+      - "what(?:'s| is) the date.*add(?:ing)? (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+      - "what date.*(?:add|adding|plus) (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+      - "(?:if i |when i )?add (?P<amount>[\\d.]+) (?P<unit>\\w+).*(?:date|day)"
+      - "date from today.*(?P<amount>[\\d.]+) (?P<unit>\\w+)"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) ahead"
+      - "(?:in|after) (?P<amount>[\\d.]+) (?P<unit>\\w+).*(?:date|day|what day)"
+      - "what day.*(?:in|after) (?P<amount>[\\d.]+) (?P<unit>\\w+)"
+    function: get_date_offset
+    params:
+      direction: ahead
+
+  # ─── Date offset: behind ─────────────────────────────────────────────────────
+  - id: date_behind
+    patterns:
+      - "what(?:'s| is| was) the date (?P<amount>[\\d.]+) (?P<unit>\\w+) ago"
+      - "what(?:'s| is| was) the date (?P<amount>[\\d.]+) (?P<unit>\\w+) (?:before|prior|back)"
+      - "date (?P<amount>[\\d.]+) (?P<unit>\\w+) ago"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) ago.*date"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) (?:before|back|prior|earlier).*date"
+      - "what day was it (?P<amount>[\\d.]+) (?P<unit>\\w+) ago"
+      - "(?P<amount>[\\d.]+) (?P<unit>\\w+) (?:in the past|previously)"
+    function: get_date_offset
+    params:
+      direction: behind
+
+  # ─── Time until midnight ─────────────────────────────────────────────────────
+  - id: until_midnight
+    patterns:
+      - "how (?:long|many (?:hours|minutes)) until midnight"
+      - "time (?:left |remaining )?(?:until|till|to) midnight"
+      - "(?:hours|minutes) (?:until|till|to) midnight"
+      - "when is midnight"
+      - "how far is midnight"
+    function: time_until_midnight
+    params: {}
+
+  # ─── Time until a specific hour ──────────────────────────────────────────────
+  - id: until_hour
+    patterns:
+      - "how (?:long|many (?:hours|minutes)) until (?P<target_hour>\\d{1,2})(?::(?P<target_minute>\\d{2}))? ?(?:am|pm|AM|PM)?"
+      - "time (?:until|till|to) (?P<target_hour>\\d{1,2})(?::(?P<target_minute>\\d{2}))? ?(?:am|pm|AM|PM)"
+      - "(?:hours|minutes) (?:until|till) (?P<target_hour>\\d{1,2}) ?(?:am|pm)"
+      - "how long (?:until|till) (?P<target_hour>\\d{1,2}) ?(?:am|pm)"
+    function: time_until_event
+    params: {}
+
+  # ─── Days until Christmas ────────────────────────────────────────────────────
+  - id: until_christmas
+    patterns:
+      - "(?:how many )?days until christmas"
+      - "(?:how long |time )?until christmas"
+      - "when is christmas"
+      - "christmas countdown"
+      - "how far is christmas"
+    function: days_until_christmas
+    params: {}
+
+  # ─── Days until New Year ─────────────────────────────────────────────────────
+  - id: until_new_year
+    patterns:
+      - "(?:how many )?days until (?:new year|new year'?s)"
+      - "(?:how long |time )?until (?:new year|new year'?s)"
+      - "when is new year"
+      - "new year countdown"
+      - "how long until (?:january 1|jan 1|1st january)"
+    function: days_until_new_year
+    params: {}
+
+  # ─── Days until any named date ───────────────────────────────────────────────
+  - id: until_date
+    patterns:
+      - "(?:how many )?days until (?P<month>january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec) (?P<day>\\d{1,2})"
+      - "(?:how long |time )?until (?P<month>january|february|march|april|may|june|july|august|september|october|november|december) (?P<day>\\d{1,2})"
+      - "days to (?P<month>january|february|march|april|may|june|july|august|september|october|november|december) (?P<day>\\d{1,2})"
+      - "(?:how many )?days until (?P<day>\\d{1,2}) (?P<month>january|february|march|april|may|june|july|august|september|october|november|december)"
+    function: days_until_date
+    params: {}
+
+  # ─── Days since a date ───────────────────────────────────────────────────────
+  - id: days_since
+    patterns:
+      - "how many days (?:since|after|from) (?P<month>january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec) (?P<day>\\d{1,2})"
+      - "days (?:since|after) (?P<month>january|february|march|april|may|june|july|august|september|october|november|december) (?P<day>\\d{1,2})"
+      - "(?:how long|days) since (?P<month>january|february|march|april|may|june|july|august|september|october|november|december) (?P<day>\\d{1,2})"
+    function: days_since_date
+    params: {}
+
+  # ─── Days since January 1 (start of year) ────────────────────────────────────
+  - id: days_since_jan1
+    patterns:
+      - "how many days (?:since|from) (?:january 1|jan 1|1st january|start of (?:the )?year|beginning of (?:the )?year)"
+      - "days (?:since|into) (?:this year|the year)"
+      - "(?:what day|which day) of the year is (?:it|today)"
+      - "day number (?:of the year|this year)"
+    function: day_of_year
+    params: {}
+
+  # ─── Time remaining today ────────────────────────────────────────────────────
+  - id: time_remaining
+    patterns:
+      - "how (?:much )?time (?:is |remains |remaining )?(?:left |in |for )?(?:today|the day|this day)"
+      - "time (?:left|remaining) (?:today|in the day)"
+      - "how long (?:is|until end of) (?:today|the day)"
+      - "(?:hours|minutes) left (?:in|of|today)"
+    function: time_remaining_today
+    params: {}
+
+  # ─── Week number ─────────────────────────────────────────────────────────────
+  - id: week_number
+    patterns:
+      - "what(?:'s| is) (?:the )?week (?:number|no)"
+      - "which week (?:is it|of the year)"
+      - "week number"
+      - "(?:what |which )?week of the year"
+      - "current week number"
+    function: week_number
+    params: {}
+
+  # ─── Weekday or weekend ──────────────────────────────────────────────────────
+  - id: is_weekday
+    patterns:
+      - "is today a (?:weekday|work day|working day|weekend)"
+      - "(?:is it|is today) (?:a )?(?:weekday|weekend)"
+      - "weekday or weekend"
+      - "do i (?:have to )?work today"
+      - "is today (?:a )?holiday"
+      - "is (?:it a )?working day"
+    function: is_weekday
+    params: {}
+
+  # ─── Days in month ───────────────────────────────────────────────────────────
+  - id: days_in_month
+    patterns:
+      - "how many days (?:in|does) (?:this month|the current month)"
+      - "days in (?:this|the current) month"
+      - "how long is this month"
+      - "(?:total )?days in (?:this|current) month"
+    function: days_in_current_month
+    params: {}
+
+  # ─── Difference from a specific time ─────────────────────────────────────────
+  - id: time_diff
+    patterns:
+      - "how (?:long|many (?:hours|minutes)) (?:since|from|until|till) (?P<target_hour>\\d{1,2})(?::(?P<target_minute>\\d{2}))? ?(?:am|pm|AM|PM)"
+      - "time difference (?:from|between now and) (?P<target_hour>\\d{1,2}) ?(?:am|pm)"
+      - "(?:hours|minutes) (?:since|from) (?P<target_hour>\\d{1,2}) ?(?:am|pm)"
+    function: time_difference_from_now
+    params: {}
