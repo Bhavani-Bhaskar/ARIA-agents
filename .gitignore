@@ -7,3 +7,4 @@ data/
 memory/long_term/
 *.pyc
 .pytest_cache/
+config/google_credentials.json
